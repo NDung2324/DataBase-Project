@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-wrap">
+  <h1>Tạo tài khoản Mini-Netflix</h1>
+  <p class="muted">Tài khoản mới cần kích hoạt một gói dịch vụ trước khi tạo Profile và xem nội dung.</p>
+  <form method="post" class="entry-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Username
+      <input name="username" value="{{ values.username }}" minlength="3" maxlength="20" required autocomplete="username">
+    </label>
+    <label>Email
+      <input type="email" name="email" value="{{ values.email }}" maxlength="254" required autocomplete="email">
+    </label>
+    <label>Password
+      <input type="password" name="password" minlength="6" required autocomplete="new-password">
+    </label>
+    <label>Xác nhận password
+      <input type="password" name="confirm_password" minlength="6" required autocomplete="new-password">
+    </label>
+    <button type="submit">Tạo tài khoản</button>
+  </form>
+  <p class="muted">Đã có tài khoản? <a class="inline-link" href="{{ url_for('login') }}">Đăng nhập</a></p>
+</div>
+{% endblock %}

@@ -181,6 +181,57 @@ def context_user():
             'current_profile_name': session.get('profile_name')}
 
 
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    """Create a demo account directly from the web interface.
+
+    The supplied coursework dataset stores passwords as plaintext, so this form
+    intentionally follows the same format. It is suitable only for this local
+    academic demo, not a production application.
+    """
+    if session.get('user_id'):
+        return redirect(url_for('home'))
+
+    values = {'username': '', 'email': ''}
+    if request.method == 'POST':
+        if not valid_csrf():
+            abort(400, 'CSRF token không hợp lệ.')
+
+        values['username'] = request.form.get('username', '').strip()
+        values['email'] = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
+        confirm_password = request.form.get('confirm_password', '')
+
+        if not 3 <= len(values['username']) <= 20:
+            flash('Username phải có từ 3 đến 20 ký tự.', 'error')
+        elif len(values['email']) > 254 or '@' not in values['email']:
+            flash('Email không hợp lệ.', 'error')
+        elif len(password) < 6:
+            flash('Password phải có ít nhất 6 ký tự.', 'error')
+        elif password != confirm_password:
+            flash('Xác nhận password chưa khớp.', 'error')
+        else:
+            try:
+                # The schema does not declare these fields UNIQUE, but the UI
+                # enforces uniqueness so a username always identifies one login.
+                if select_one('SELECT user_id FROM users WHERE BINARY username=BINARY %s LIMIT 1',
+                              (values['username'],)):
+                    flash('Username này đã tồn tại. Hãy chọn username khác.', 'error')
+                elif select_one('SELECT user_id FROM users WHERE BINARY email=BINARY %s LIMIT 1',
+                                (values['email'],)):
+                    flash('Email này đã được dùng. Hãy dùng email khác.', 'error')
+                else:
+                    execute_write('''INSERT INTO users (user_id, username, password, email)
+                                     VALUES (%s, %s, %s, %s)''',
+                                  (new_id('U'), values['username'], password, values['email']))
+                    flash('Tạo tài khoản thành công. Hãy đăng nhập rồi chọn gói dịch vụ.', 'success')
+                    return redirect(url_for('login'))
+            except (Error, KeyError) as err:
+                flash(db_error_message(err), 'error')
+
+    return render_template('register.html', values=values)
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if session.get('user_id'):

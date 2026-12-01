@@ -25,6 +25,8 @@
 .entry-form label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:650}
 .entry-form input,.entry-form select{width:100%;min-width:0}
 .entry-form button{align-self:flex-start}
+.inline-link{color:#ff969c;font-weight:700}
+.inline-link:hover{color:#fff}
 .action-link{display:inline-block;text-decoration:none;background:#e52a36;color:#fff;font-weight:700;border-radius:8px;padding:11px 18px;margin-top:8px}
 .action-link:hover{background:#bb1e29}
 .flash{padding:13px 16px;border-radius:8px;margin-bottom:20px;border:1px solid #555;background:#27272c}
